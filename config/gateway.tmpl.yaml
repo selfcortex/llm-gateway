@@ -1,0 +1,39 @@
+config:
+  adminAddr: 127.0.0.1:15000
+  readinessAddr: 127.0.0.1:15021
+  statsAddr: 0.0.0.0:15020
+  database:
+    url: sqlite:///data/audit.db
+
+gateways:
+  default:
+    port: 4000
+
+llm:
+  policies:
+    apiKey:
+      mode: strict
+      keys:
+        - keyHash: sha256:@KEY_HASH@
+          metadata:
+            name: default
+    cors:
+      allowOrigins: ["http://localhost"]
+      allowMethods: [GET, POST]
+      allowHeaders: [authorization, content-type]
+    localRateLimit:
+      - type: tokens
+        maxTokens: 2000000
+        tokensPerFill: 2000000
+        fillInterval: 3600s
+  models:
+    - name: qwen-27b
+      passthrough: detect
+      provider:
+        custom:
+          formats:
+            - type: completions
+      params:
+        baseUrl: http://llama:8080/v1
+        apiKey:
+          file: /run/secrets/llama_api_key

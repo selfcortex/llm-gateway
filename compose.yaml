@@ -1,0 +1,28 @@
+services:
+  gateway:
+    image: ghcr.io/agentgateway/agentgateway@sha256:60216aafb03d37f94e952ff3d51d2f630a65b10ecaebdc0a864882f92610c45b # v1.7.0
+    container_name: llm-gateway
+    restart: unless-stopped
+    user: "${GW_UID:?run via make}:${GW_GID:?run via make}"
+    command: ["-f", "/config/gateway.yaml"]
+    ports:
+      - "127.0.0.1:8088:4000"
+      - "${LAN_IP:?set LAN_IP in ai-compose/.env}:8088:4000"
+    volumes:
+      - ./config/gateway.yaml:/config/gateway.yaml:ro
+      - ${AI_COMPOSE_DIR:?run via make}/secrets/llama_api_key:/run/secrets/llama_api_key:ro
+      - ./gw-data:/data
+    networks:
+      - ai-net
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+networks:
+  ai-net:
+    external: true
