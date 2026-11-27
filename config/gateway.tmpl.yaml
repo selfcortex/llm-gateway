@@ -23,9 +23,9 @@ llm:
       allowHeaders: [authorization, content-type]
     localRateLimit:
       - type: tokens
-        maxTokens: 2000000
-        tokensPerFill: 2000000
-        fillInterval: 3600s
+        maxTokens: 999000000
+        tokensPerFill: 999000000
+        fillInterval: 60s
   models:
     - name: qwen-27b
       passthrough: detect
